@@ -5,15 +5,15 @@ import {
   generatePassCode,
   getDanceRoleLabel,
   RSVP_DEADLINE_LABEL,
-  RSVP_FORMSUBMIT_URL,
   RSVP_HOST_EMAIL,
+  RSVP_WEB3FORMS_URL,
   validateRsvpInput,
   type DanceRole,
   type RsvpChoice,
   type RsvpRecord,
 } from '../utils/weddingLogic';
 
-type EmailDeliveryStatus = 'sent' | 'needs_activation' | 'failed';
+type EmailDeliveryStatus = 'sent' | 'failed';
 
 interface StoredRsvpRecord extends RsvpRecord {
   emailStatus?: EmailDeliveryStatus;
@@ -232,7 +232,7 @@ function renderForm(opts: RsvpMountOptions, prefill: RsvpRecord | null): void {
 
     let emailStatus: EmailDeliveryStatus = 'failed';
     try {
-      const res = await fetch(RSVP_FORMSUBMIT_URL, {
+      const res = await fetch(RSVP_WEB3FORMS_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -240,15 +240,8 @@ function renderForm(opts: RsvpMountOptions, prefill: RsvpRecord | null): void {
         },
         body: JSON.stringify(buildRsvpEmailPayload(rec)),
       });
-      const data = (await res.json().catch(() => ({}))) as { success?: string | boolean; message?: string };
-      const msg = String(data.message ?? '').toLowerCase();
-      if (res.ok && String(data.success).toLowerCase() === 'true') {
-        emailStatus = 'sent';
-      } else if (msg.includes('activation') || msg.includes('activate')) {
-        emailStatus = 'needs_activation';
-      } else {
-        emailStatus = 'failed';
-      }
+      const data = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
+      emailStatus = res.ok && data.success === true ? 'sent' : 'failed';
     } catch {
       emailStatus = 'failed';
     }
@@ -272,9 +265,7 @@ function renderPass(opts: RsvpMountOptions, rec: StoredRsvpRecord): void {
   const deliveryHtml =
     rec.emailStatus === 'sent'
       ? `<p class="rsvp-delivery-note rsvp-delivery-ok">Sent to <strong>${escapeHtml(RSVP_HOST_EMAIL)}</strong> — thank you for replying!</p>`
-      : rec.emailStatus === 'needs_activation'
-        ? `<p class="rsvp-delivery-note rsvp-delivery-warn">Your pass is saved here! Please ask the couple to click the one-time activation email sent to <strong>${escapeHtml(RSVP_HOST_EMAIL)}</strong>, or tap <em>Email RSVP Directly</em> below.</p>`
-        : `<p class="rsvp-delivery-note rsvp-delivery-warn">Your pass is saved on this device. If the automatic email could not go through, tap <em>Email RSVP Directly</em> below to send it to <strong>${escapeHtml(RSVP_HOST_EMAIL)}</strong>.</p>`;
+      : `<p class="rsvp-delivery-note rsvp-delivery-warn">Your pass is saved on this device. If the automatic email could not go through, tap <em>Email RSVP Directly</em> below to send it to <strong>${escapeHtml(RSVP_HOST_EMAIL)}</strong>.</p>`;
 
   container.innerHTML = `
     <div class="rsvp-folio-header">

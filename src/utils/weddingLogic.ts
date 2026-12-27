@@ -31,7 +31,8 @@ export interface CountdownParts {
 export const WEDDING_TARGET_ISO = '2027-02-14T15:30:00+08:00';
 export const RSVP_DEADLINE_LABEL = 'January 7, 2027';
 export const RSVP_HOST_EMAIL = 'vannimuthusuriadeva@gmail.com';
-export const RSVP_FORMSUBMIT_URL = `https://formsubmit.co/ajax/${RSVP_HOST_EMAIL}`;
+export const RSVP_WEB3FORMS_ACCESS_KEY = '7d894a49-ccfc-4f80-8b75-c41b469229a6';
+export const RSVP_WEB3FORMS_URL = 'https://api.web3forms.com/submit';
 
 export function escapeHtml(str: unknown): string {
   return String(str ?? '').replace(/[&<>"']/g, (ch) => {
@@ -218,10 +219,10 @@ export function buildRsvpEmailPayload(rec: RsvpRecord): Record<string, string> {
       : '0';
 
   return {
-    _subject: `Wedding RSVP: ${rec.name} — ${statusLabel} (${rec.passCode})`,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: rec.email,
+    access_key: RSVP_WEB3FORMS_ACCESS_KEY,
+    subject: `Wedding RSVP: ${rec.name} — ${statusLabel} (${rec.passCode})`,
+    from_name: 'Suriadeva & Katy Wedding RSVP',
+    replyto: rec.email,
     'Pass Code': rec.passCode,
     'Guest Name': rec.name,
     'Guest Email': rec.email,

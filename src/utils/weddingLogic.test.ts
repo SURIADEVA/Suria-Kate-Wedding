@@ -14,6 +14,8 @@ import {
   getDriveTypeLabel,
   isDriveFolder,
   RSVP_HOST_EMAIL,
+  RSVP_WEB3FORMS_ACCESS_KEY,
+  RSVP_WEB3FORMS_URL,
   validateRsvpInput,
 } from './weddingLogic';
 
@@ -146,10 +148,12 @@ test('buildRsvpEmailPayload and buildRsvpMailtoUrl target the host email with +1
     submittedAt: '2026-12-27T10:30:00.000Z',
   };
   const payload = buildRsvpEmailPayload(rec);
-  assert.equal(payload._replyto, 'mei@example.com');
+  assert.equal(payload.access_key, RSVP_WEB3FORMS_ACCESS_KEY);
+  assert.equal(payload.replyto, 'mei@example.com');
   assert.equal(payload['+1 Guest Name'], 'Darren Tan');
-  assert.ok(payload._subject.includes('Mei Ling'));
+  assert.ok(payload.subject.includes('Mei Ling'));
   assert.equal(RSVP_HOST_EMAIL, 'vannimuthusuriadeva@gmail.com');
+  assert.equal(RSVP_WEB3FORMS_URL, 'https://api.web3forms.com/submit');
 
   const mailto = buildRsvpMailtoUrl(rec);
   assert.ok(mailto.startsWith('mailto:vannimuthusuriadeva@gmail.com?'));
