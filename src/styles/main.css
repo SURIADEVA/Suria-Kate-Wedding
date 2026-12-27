@@ -2754,6 +2754,81 @@ a.drive-file-name:hover {
   border-color: rgba(166, 110, 46, 0.35);
 }
 
+/* =====================================================================
+   FLOATING SOUNDTRACK CONTROL (YOUTUBE IFRAME API)
+   ===================================================================== */
+.soundtrack-root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+}
+
+.soundtrack-player-host {
+  position: fixed;
+  width: 200px;
+  height: 200px;
+  bottom: -260px;
+  left: -260px;
+  opacity: 0.001;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.soundtrack-toggle-btn,
+.soundtrack-fallback-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--espresso-deep);
+  color: var(--parchment-ink);
+  border: 1px solid rgba(239, 230, 213, 0.28);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  box-shadow: 0 8px 24px rgba(35, 24, 18, 0.22);
+  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.soundtrack-toggle-btn:hover,
+.soundtrack-fallback-link:hover {
+  background: var(--crimson);
+  border-color: rgba(239, 230, 213, 0.5);
+  transform: translateY(-1px);
+}
+
+.soundtrack-toggle-btn.is-playing {
+  background: var(--crimson);
+  border-color: rgba(252, 224, 172, 0.48);
+}
+
+.soundtrack-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FCE0AC;
+}
+
+.soundtrack-label {
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .soundtrack-root {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .soundtrack-toggle-btn,
+  .soundtrack-fallback-link {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #heroWordmark,
   #introBioText .char-reveal,

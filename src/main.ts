@@ -16,6 +16,7 @@ import {
 } from './data/weddingData';
 import { renderRsvpMount } from './components/rsvp';
 import { mountDriveHub } from './components/driveHub';
+import { mountSoundtrackControl, type SoundtrackController } from './components/soundtrack';
 import {
   buildIcsContent,
   clamp,
@@ -51,6 +52,7 @@ let aboutOpen = false;
 let activeMenuTab: 'standard' | 'vegetarian' = 'standard';
 const carouselStates: Record<string, CarouselState> = {};
 let driveHubController: { onOpen: () => void; destroy: () => void } | null = null;
+let soundtrackController: SoundtrackController | null = null;
 
 const appRoot = document.getElementById('app')!;
 
@@ -97,7 +99,7 @@ function renderAppShell(): void {
         </div>
       </div>
 
-      <div id="introHint">Scroll or tap anywhere to open the invitation &darr;</div>
+      <div id="introHint">Tap &ldquo;Open Invitation&rdquo; to enter with music &darr;</div>
     </div>
 
     <!-- FIXED 3-ZONE TOP BAR -->
@@ -566,6 +568,9 @@ function renderAppShell(): void {
       <button type="button" class="modal-close-corner" data-action="close-modals">Close &times;</button>
       <div class="article-sheet" id="articleSheetBody"></div>
     </div>
+
+    <!-- FLOATING SOUNDTRACK CONTROL -->
+    <div id="soundtrackRoot" class="soundtrack-root"></div>
   `;
 }
 
@@ -1073,6 +1078,7 @@ function startAnimationLoop(): void {
 function bindEvents(): void {
   const curtain = document.getElementById('introCurtain');
   const openInvite = () => {
+    soundtrackController?.startFromGesture();
     document.body.classList.add('autostart', 'header-visible');
     curtain?.classList.add('settled');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -1215,6 +1221,10 @@ mountInlineRsvp();
 const driveMount = document.getElementById('driveHubMount');
 if (driveMount) {
   driveHubController = mountDriveHub(driveMount);
+}
+const soundtrackRoot = document.getElementById('soundtrackRoot');
+if (soundtrackRoot) {
+  soundtrackController = mountSoundtrackControl(soundtrackRoot);
 }
 tickCountdown();
 setInterval(tickCountdown, 15000);
