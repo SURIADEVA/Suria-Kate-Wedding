@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   buildIcsContent,
   buildRsvpCsv,
+  buildRsvpEmailPayload,
+  buildRsvpMailtoUrl,
   computeCountdown,
   escapeHtml,
   formatDriveDate,
@@ -11,6 +13,7 @@ import {
   getDanceRoleLabel,
   getDriveTypeLabel,
   isDriveFolder,
+  RSVP_HOST_EMAIL,
   validateRsvpInput,
 } from './weddingLogic';
 
@@ -127,4 +130,31 @@ test('Drive metadata formatting helpers handle folders, types, sizes, and dates'
   assert.equal(formatDriveDate('invalid'), '—');
   assert.match(formatDriveDate('2027-02-14T15:30:00+08:00'), /2027/);
 });
+
+test('buildRsvpEmailPayload and buildRsvpMailtoUrl target the host email with +1 details', () => {
+  const rec = {
+    name: 'Mei Ling',
+    email: 'mei@example.com',
+    choice: 'accept' as const,
+    guests: '2',
+    plusOneName: 'Darren Tan',
+    events: ['5:00 pm · Celebration & Dinner'],
+    menu: 'Classic Heritage Feast (Ayam, Lamb, Fish)',
+    danceRole: 'katy-floor' as const,
+    note: 'No peanuts',
+    passCode: 'SK-L1-947',
+    submittedAt: '2026-12-27T10:30:00.000Z',
+  };
+  const payload = buildRsvpEmailPayload(rec);
+  assert.equal(payload._replyto, 'mei@example.com');
+  assert.equal(payload['+1 Guest Name'], 'Darren Tan');
+  assert.ok(payload._subject.includes('Mei Ling'));
+  assert.equal(RSVP_HOST_EMAIL, 'vannimuthusuriadeva@gmail.com');
+
+  const mailto = buildRsvpMailtoUrl(rec);
+  assert.ok(mailto.startsWith('mailto:vannimuthusuriadeva@gmail.com?'));
+  assert.ok(mailto.includes('Darren%20Tan'));
+  assert.ok(mailto.includes('SK-L1-947'));
+});
+
 

@@ -2734,6 +2734,26 @@ a.drive-file-name:hover {
   }
 }
 
+.rsvp-delivery-note {
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  border: 1px solid var(--line-strong);
+  text-align: center;
+}
+
+.rsvp-delivery-ok {
+  background: #F1F6EE;
+  color: #2E4A26;
+  border-color: rgba(46, 74, 38, 0.28);
+}
+
+.rsvp-delivery-warn {
+  background: #FCF6EA;
+  color: #5C4018;
+  border-color: rgba(166, 110, 46, 0.35);
+}
+
 @media (prefers-reduced-motion: reduce) {
   #heroWordmark,
   #introBioText .char-reveal,

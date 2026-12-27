@@ -1,29 +1,39 @@
 import {
+  buildRsvpEmailPayload,
+  buildRsvpMailtoUrl,
   escapeHtml,
   generatePassCode,
   getDanceRoleLabel,
   RSVP_DEADLINE_LABEL,
+  RSVP_FORMSUBMIT_URL,
+  RSVP_HOST_EMAIL,
   validateRsvpInput,
   type DanceRole,
   type RsvpChoice,
   type RsvpRecord,
 } from '../utils/weddingLogic';
 
+type EmailDeliveryStatus = 'sent' | 'needs_activation' | 'failed';
+
+interface StoredRsvpRecord extends RsvpRecord {
+  emailStatus?: EmailDeliveryStatus;
+}
+
 const RSVP_STORAGE_KEY = 'suriadeva_katy_pass_2027';
 
-export function readSavedRsvp(): RsvpRecord | null {
+export function readSavedRsvp(): StoredRsvpRecord | null {
   try {
     const raw = localStorage.getItem(RSVP_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<RsvpRecord>;
+    const parsed = JSON.parse(raw) as Partial<StoredRsvpRecord>;
     if (!parsed.name || !parsed.choice) return null;
-    return parsed as RsvpRecord;
+    return parsed as StoredRsvpRecord;
   } catch {
     return null;
   }
 }
 
-function saveRsvp(rec: RsvpRecord): void {
+function saveRsvp(rec: StoredRsvpRecord): void {
   try {
     localStorage.setItem(RSVP_STORAGE_KEY, JSON.stringify(rec));
   } catch {
@@ -173,13 +183,14 @@ function renderForm(opts: RsvpMountOptions, prefill: RsvpRecord | null): void {
 
   container.querySelector(`#${id('IcsBtn')}`)?.addEventListener('click', onDownloadIcs);
 
-  container.querySelector(`#${id('Form')}`)?.addEventListener('submit', (e) => {
+  container.querySelector(`#${id('Form')}`)?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = (container.querySelector(`#${id('Name')}`) as HTMLInputElement).value.trim();
     const email = (container.querySelector(`#${id('Email')}`) as HTMLInputElement).value.trim();
     const guests = (container.querySelector(`#${id('Guests')}`) as HTMLSelectElement).value;
     const plusOneName = (container.querySelector(`#${id('PlusOne')}`) as HTMLInputElement).value.trim();
     const errEl = container.querySelector<HTMLElement>(`#${id('Err')}`);
+    const submitBtn = container.querySelector<HTMLButtonElement>('button[type="submit"]');
 
     const validation = validateRsvpInput({
       name,
@@ -198,7 +209,7 @@ function renderForm(opts: RsvpMountOptions, prefill: RsvpRecord | null): void {
       container.querySelectorAll<HTMLInputElement>(`input[name="${prefix}_ev"]:checked`)
     ).map((el) => el.value);
 
-    const rec: RsvpRecord = {
+    const rec: StoredRsvpRecord = {
       name,
       email,
       choice: choice as RsvpChoice,
@@ -213,19 +224,57 @@ function renderForm(opts: RsvpMountOptions, prefill: RsvpRecord | null): void {
       submittedAt: new Date().toISOString(),
     };
 
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending RSVP…';
+    }
+    if (errEl) errEl.textContent = '';
+
+    let emailStatus: EmailDeliveryStatus = 'failed';
+    try {
+      const res = await fetch(RSVP_FORMSUBMIT_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(buildRsvpEmailPayload(rec)),
+      });
+      const data = (await res.json().catch(() => ({}))) as { success?: string | boolean; message?: string };
+      const msg = String(data.message ?? '').toLowerCase();
+      if (res.ok && String(data.success).toLowerCase() === 'true') {
+        emailStatus = 'sent';
+      } else if (msg.includes('activation') || msg.includes('activate')) {
+        emailStatus = 'needs_activation';
+      } else {
+        emailStatus = 'failed';
+      }
+    } catch {
+      emailStatus = 'failed';
+    }
+
+    rec.emailStatus = emailStatus;
     saveRsvp(rec);
     renderPass(opts, rec);
     onSaved?.(rec);
   });
 }
 
-function renderPass(opts: RsvpMountOptions, rec: RsvpRecord): void {
+function renderPass(opts: RsvpMountOptions, rec: StoredRsvpRecord): void {
   const { container, onDownloadIcs } = opts;
   const partyLabel = rec.choice === 'accept' ? ` · ${escapeHtml(rec.guests)} Guest${rec.guests === '1' ? '' : 's'}` : '';
   const plusOneLabel =
     rec.choice === 'accept' && rec.guests === '2' && rec.plusOneName
       ? ` (+1: ${escapeHtml(rec.plusOneName)})`
       : '';
+  const mailtoUrl = buildRsvpMailtoUrl(rec);
+
+  const deliveryHtml =
+    rec.emailStatus === 'sent'
+      ? `<p class="rsvp-delivery-note rsvp-delivery-ok">Sent to <strong>${escapeHtml(RSVP_HOST_EMAIL)}</strong> — thank you for replying!</p>`
+      : rec.emailStatus === 'needs_activation'
+        ? `<p class="rsvp-delivery-note rsvp-delivery-warn">Your pass is saved here! Please ask the couple to click the one-time activation email sent to <strong>${escapeHtml(RSVP_HOST_EMAIL)}</strong>, or tap <em>Email RSVP Directly</em> below.</p>`
+        : `<p class="rsvp-delivery-note rsvp-delivery-warn">Your pass is saved on this device. If the automatic email could not go through, tap <em>Email RSVP Directly</em> below to send it to <strong>${escapeHtml(RSVP_HOST_EMAIL)}</strong>.</p>`;
 
   container.innerHTML = `
     <div class="rsvp-folio-header">
@@ -257,8 +306,11 @@ function renderPass(opts: RsvpMountOptions, rec: RsvpRecord): void {
       }
     </div>
 
+    ${deliveryHtml}
+
     <div class="rsvp-pass-actions">
       <button type="button" class="contact-submit" data-pass-action="ics">Download .ICS Calendar</button>
+      <a class="contact-submit contact-submit-outline" href="${escapeHtml(mailtoUrl)}">Email RSVP Directly</a>
       ${opts.onOpenDrive ? `<button type="button" class="contact-submit contact-submit-outline" data-pass-action="drive">Save to Google Drive</button>` : ''}
       <button type="button" class="contact-submit contact-submit-outline" data-pass-action="print">Print Pass</button>
       <button type="button" class="contact-submit contact-submit-outline" data-pass-action="edit">Edit Response</button>

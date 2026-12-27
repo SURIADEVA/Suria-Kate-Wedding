@@ -30,6 +30,8 @@ export interface CountdownParts {
 
 export const WEDDING_TARGET_ISO = '2027-02-14T15:30:00+08:00';
 export const RSVP_DEADLINE_LABEL = 'January 7, 2027';
+export const RSVP_HOST_EMAIL = 'vannimuthusuriadeva@gmail.com';
+export const RSVP_FORMSUBMIT_URL = `https://formsubmit.co/ajax/${RSVP_HOST_EMAIL}`;
 
 export function escapeHtml(str: unknown): string {
   return String(str ?? '').replace(/[&<>"']/g, (ch) => {
@@ -205,4 +207,61 @@ export function getDriveTypeLabel(mimeType: string): string {
   if (mimeType === 'text/csv') return 'CSV Sheet';
   return 'File';
 }
+
+export function buildRsvpEmailPayload(rec: RsvpRecord): Record<string, string> {
+  const statusLabel = rec.choice === 'accept' ? 'Joyfully Accepts' : 'Regretfully Declines';
+  const guestsLabel =
+    rec.choice === 'accept'
+      ? rec.guests === '2' && rec.plusOneName
+        ? `2 Guests (+1: ${rec.plusOneName})`
+        : `${rec.guests} Guest${rec.guests === '1' ? '' : 's'}`
+      : '0';
+
+  return {
+    _subject: `Wedding RSVP: ${rec.name} — ${statusLabel} (${rec.passCode})`,
+    _template: 'table',
+    _captcha: 'false',
+    _replyto: rec.email,
+    'Pass Code': rec.passCode,
+    'Guest Name': rec.name,
+    'Guest Email': rec.email,
+    Attendance: statusLabel,
+    'Party Size': guestsLabel,
+    '+1 Guest Name': rec.choice === 'accept' && rec.guests === '2' ? rec.plusOneName ?? '—' : '—',
+    'Chapters Joining': rec.choice === 'accept' ? (rec.events.length ? rec.events.join(' | ') : 'Main Celebration') : '—',
+    'Dinner Table Choice': rec.choice === 'accept' ? rec.menu : '—',
+    'Dance Floor Allegiance': rec.choice === 'accept' ? getDanceRoleLabel(rec.danceRole) : '—',
+    Notes: rec.note || '—',
+    'Submitted At': rec.submittedAt,
+  };
+}
+
+export function buildRsvpMailtoUrl(rec: RsvpRecord): string {
+  const statusLabel = rec.choice === 'accept' ? 'Joyfully Accepts' : 'Regretfully Declines';
+  const subject = `Wedding RSVP: ${rec.name} — ${statusLabel} (${rec.passCode})`;
+  const lines = [
+    `Pass Code: ${rec.passCode}`,
+    `Guest Name: ${rec.name}`,
+    `Email: ${rec.email}`,
+    `Attendance: ${statusLabel}`,
+  ];
+  if (rec.choice === 'accept') {
+    lines.push(`Party Size: ${rec.guests} Guest${rec.guests === '1' ? '' : 's'}`);
+    if (rec.guests === '2' && rec.plusOneName) {
+      lines.push(`+1 Guest Name: ${rec.plusOneName}`);
+    }
+    lines.push(`Chapters: ${rec.events.length ? rec.events.join(', ') : 'Main Celebration'}`);
+    lines.push(`Menu: ${rec.menu}`);
+    lines.push(`Dance Zone: ${getDanceRoleLabel(rec.danceRole)}`);
+  }
+  if (rec.note) {
+    lines.push(`Notes: ${rec.note}`);
+  }
+  const params = new URLSearchParams({
+    subject,
+    body: lines.join('\n'),
+  });
+  return `mailto:${RSVP_HOST_EMAIL}?${params.toString().replace(/\+/g, '%20')}`;
+}
+
 
