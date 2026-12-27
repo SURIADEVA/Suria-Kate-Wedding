@@ -90,8 +90,8 @@ export const MENU_DATA: Record<'standard' | 'vegetarian', MenuSection> = {
     subtitle: 'Full Heritage Spread · Served in Sharing Platters with Rice',
     appetiser: [
       {
-        name: 'Bakwan Jagung (Cut Half)',
-        note: 'Crispy golden corn fritters, halved for effortless snacking — scientifically proven to vanish fast.',
+        name: 'Bakwan Jagung',
+        note: 'Crispy golden corn fritters for effortless snacking — scientifically proven to vanish fast.',
       },
       {
         name: 'Pai Tee (Vegetarian)',
@@ -128,8 +128,8 @@ export const MENU_DATA: Record<'standard' | 'vegetarian', MenuSection> = {
     subtitle: 'Dedicated Meat-Free Spread · Served in Sharing Platters with Rice',
     appetiser: [
       {
-        name: 'Bakwan Jagung (Cut Half)',
-        note: 'The same irresistible crispy corn fritters, cut in half — equality begins at the appetiser.',
+        name: 'Bakwan Jagung',
+        note: 'The same irresistible crispy golden corn fritters — equality begins at the appetiser.',
       },
       {
         name: 'Pai Tee (Vegetarian)',
@@ -347,7 +347,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     key: 'run_red',
     year: 'Dinner',
     excerpt:
-      'Appetiser: Bakwan Jagung (cut half) & Pai Tee (vegetarian). Starter: Mini Nyonya Laksa. Mains (served with rice): Ayam Kuah Berempah, Cili Garam Fish Fillet, Curry Lamb, Kangkung Masak Lemak & Stir-Fry Eggplant. Dessert: Sago & Kuih Nyonya flowing start to end. Drinks: Free-flow Iced Lemon Tea — no alcohol planned for now, probably kombucha during the game sessions for extra probiotics as we are ageing!',
+      'Appetiser: Bakwan Jagung & Pai Tee (vegetarian). Starter: Mini Nyonya Laksa. Mains (served with rice): Ayam Kuah Berempah, Cili Garam Fish Fillet, Curry Lamb, Kangkung Masak Lemak & Stir-Fry Eggplant. Dessert: Sago & Kuih Nyonya flowing start to end. Drinks: Free-flow Iced Lemon Tea — no alcohol planned for now, probably kombucha during the game sessions for extra probiotics as we are ageing!',
   },
   {
     cat: 'Vegetarian',
@@ -356,7 +356,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     key: 'courtyard_bench',
     year: 'Meat-Free',
     excerpt:
-      'Nobody leaves hungry. Appetisers & starter include Bakwan Jagung (cut half), Pai Tee (vegetarian), and Mini Nyonya Laksa. Mains (with rice): Tofu Mushroom Pongteh, Stir-Fry Eggplant, Cili Garam Tempe & Potato, Kangkung Masak Lemak, and Veggie Fry Egg — finished with Sago & all-evening Kuih Nyonya.',
+      'Nobody leaves hungry. Appetisers & starter include Bakwan Jagung, Pai Tee (vegetarian), and Mini Nyonya Laksa. Mains (with rice): Tofu Mushroom Pongteh, Stir-Fry Eggplant, Cili Garam Tempe & Potato, Kangkung Masak Lemak, and Veggie Fry Egg — finished with Sago & all-evening Kuih Nyonya.',
   },
   {
     cat: 'Valentine’s Day',
